@@ -13,7 +13,7 @@
 | `apps/server/src/games/yatzy/index.ts` | 624 |
 | `apps/server/src/solo.test.ts` | 4170 |
 | `apps/web/scripts/e2e-yatzy.mjs` | 8895 |
-| `apps/web/src/games/yatzy/index.tsx` | 10579 |
+| `apps/web/src/games/yatzy/index.tsx` | 10727 |
 | `apps/web/src/games/yatzy/labels.ts` | 638 |
 | `apps/web/src/games/yatzy/resultImage.ts` | 10303 |
 | `apps/web/src/games/yatzy/styles.css` | 7808 |
