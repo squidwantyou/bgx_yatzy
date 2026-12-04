@@ -1,6 +1,8 @@
-# bgx_yatzy — 单人 Yatzy（BGX 版）
+# bgx_yatzy — 单人骰戏（Yatzy / 快艇骰子，BGX 版）
 
-BGX 平台上的单人 **Yatzy** 实现快照：**规则引擎 + 共享协议/Zod 校验 + React 计分表 + 单测 + e2e + 文档**。
+BGX 平台上的单人 **骰戏（Yatzy，快艇骰子）** 实现快照：**规则引擎 + 共享协议/Zod 校验 + React 计分表 + 单测 + e2e + 文档**。
+
+骰戏就是世界流行的「快艇骰子」（Yatzy，北美常称 Yahtzee）：5 颗骰子、15 个格子，一个人也能开局。
 
 - 1 人局，5 颗六面骰，15 个计分格、15 个回合
 - 每回合最多掷 3 次；可保留/放回任意骰子，可提前停止
@@ -23,7 +25,7 @@ BGX 平台上的单人 **Yatzy** 实现快照：**规则引擎 + 共享协议/Zo
 packages/protocol/src/games/yatzy.ts    catalog、视图、动作、Zod schema、15 格常量
 apps/server/src/games/yatzy/            engine.ts + index.ts + engine.test.ts
 apps/server/src/solo.test.ts            单人框架回归测试（创建/开始/终局/主页/重开）
-apps/web/src/games/yatzy/               index.tsx + styles.css + labels.ts + resultImage.ts
+apps/web/src/games/yatzy/               index.tsx + styles.css + labels.ts + resultImage.ts（战绩图逐格原始骰子）
 apps/web/scripts/e2e-yatzy.mjs          端到端脚本
 docs/games/yatzy.md                     规则、状态、动作、接入与验证
 ```
