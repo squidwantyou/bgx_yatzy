@@ -64,7 +64,7 @@ git commit -m "chore: 前滚 bgx_yatzy 指针"
 
 - 大厅与游戏内显示名为「骰戏」，规则第一条说明它是世界流行的「快艇骰子」（Yatzy / Yahtzee）
 - 首页「选一桌」四个游戏在桌面一行显示，窄屏横向滚动
-- `pnpm --filter @bgx/server test`：Yatzy 13 项 + 单人框架 3 项
+- `pnpm --filter @bgx/server test`：Yatzy 14 项 + 单人框架 3 项
 - `pnpm test`：全量 1508 项
 - `e2e-yatzy.mjs`：公开 solo 进大厅并可旁观、私密 solo 不进大厅、开始、3 次掷骰、填 15 格、终局、逐格原始骰面、主页 solo、多人游戏仍非 solo
 - 终局「保存战绩图」下载 1080×1350 PNG，每格画出填入时的五颗骰子

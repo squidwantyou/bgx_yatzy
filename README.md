@@ -73,7 +73,7 @@ BGX_ORIGIN=http://127.0.0.1:8790 BGX_BASE_PATH= BGX_SOCKET_PATH=/socket.io \
 
 | 项目 | 结果 |
 |---|---|
-| 引擎单测 | 13 passed |
+| 引擎单测 | 14 passed |
 | 单人框架测试 | 3 passed |
 | 全量单测 | 23 files / 1508 tests passed |
 | `e2e-yatzy.mjs` | 18 项全部 PASS（含公开旁观 / 私密不进大厅 / 逐格骰面） |
