@@ -7,11 +7,11 @@
 | --- | ---: |
 | `.gitignore` | 48 |
 | `README.md` | 5653 |
-| `TO_BGX.md` | 3722 |
+| `TO_BGX.md` | 3749 |
 | `apps/server/src/games/yatzy/engine.test.ts` | 8913 |
 | `apps/server/src/games/yatzy/engine.ts` | 8696 |
 | `apps/server/src/games/yatzy/index.ts` | 624 |
-| `apps/server/src/solo.test.ts` | 4170 |
+| `apps/server/src/solo.test.ts` | 5046 |
 | `apps/web/scripts/e2e-yatzy.mjs` | 8946 |
 | `apps/web/src/games/yatzy/index.tsx` | 10727 |
 | `apps/web/src/games/yatzy/labels.ts` | 638 |
