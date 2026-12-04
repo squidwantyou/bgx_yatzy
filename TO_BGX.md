@@ -24,6 +24,8 @@ apps/server/src/games/yatzy/engine.test.ts
 apps/server/src/solo.test.ts
 apps/web/src/games/yatzy/index.tsx
 apps/web/src/games/yatzy/styles.css
+apps/web/src/games/yatzy/labels.ts
+apps/web/src/games/yatzy/resultImage.ts
 apps/web/scripts/e2e-yatzy.mjs
 docs/games/yatzy.md
 ```
@@ -51,9 +53,9 @@ git commit -m "chore: 前滚 bgx_yatzy 指针"
 主仓必须已包含单人支持：
 
 - `packages/protocol/src/index.ts`：`isSoloGame`、`MatchView.solo`、`MatchSummary.solo`、`ProfileResult 'solo'`、`ProfileMatch.solo`、`PlayerProfile.stats.solo`
-- `apps/server/src/matches.ts`：单人创建/重开强制 private，公开列表过滤 solo
+- `apps/server/src/matches.ts`：单人创建/重开不再强制 private；公开/私密由创建者选择，重开沿用原可见性；公开列表包含公开 solo
 - `apps/server/src/profiles.ts`：单人终局记 `solo`，不计胜负
-- 前端：`useLobby.selectedSolo`，`Preview` / `Lobby` / `MatchPage` / `ProfilePage` 单人分支
+- 前端：`useLobby.selectedSolo`；`Preview` / `Lobby` 提供公开/私密两个入口；`MatchPage` 公开 solo 可旁观/聊天；`ProfilePage` 同时显示单人/私密标签
 - `apps/web/src/games/types.ts`：`GameUiMeta` 带 `minPlayers` / `maxPlayers`
 
 如果这些不存在，先合并主仓的单人支持提交，再拷本仓库源码。
@@ -61,14 +63,16 @@ git commit -m "chore: 前滚 bgx_yatzy 指针"
 ## 验证清单
 
 - `pnpm --filter @bgx/server test`：Yatzy 13 项 + 单人框架 3 项
-- `pnpm test`：全量 1507 项
-- `e2e-yatzy.mjs`：创建私密、开始、3 次掷骰、填 15 格、终局、主页 solo、多人游戏仍非 solo
+- `pnpm test`：全量 1508 项
+- `e2e-yatzy.mjs`：公开 solo 进大厅并可旁观、私密 solo 不进大厅、开始、3 次掷骰、填 15 格、终局、逐格原始骰面、主页 solo、多人游戏仍非 solo
+- 终局「保存战绩图」下载 1080×1350 PNG，每格画出填入时的五颗骰子
 - 既有 `e2e-plane-bomb.mjs` 通过，确认没有破坏多人游戏
 - 浏览器看等待页、对局页、终局页、`/p/:id`，桌面和移动各一次
 
 ## 注意
 
-- 单人房即使客户端传 `public` 也会被服务端强制 `private`；不要只靠前端隐藏。
+- 公开 solo 房必须允许旁观（只读 `view`），不要在前端把非座位用户挡掉；私密 solo 房不要出现在大厅。
 - 单人 `winner` 是 `null`，不是 0；主页用 `result: 'solo'` 区分，避免被算成胜/负/和。
-- `rematch` 也要保持单人房私密；测试在 `apps/server/src/solo.test.ts`。
+- `rematch` 沿用原房间的 `visibility`，不要重新强制 private；测试在 `apps/server/src/solo.test.ts`。
+- 旧对局没有 `diceByCategory` 时战绩图显示 `—`，不要假设字段一定存在。
 - 不要提交构建产物、`node_modules`、本地数据库或 `dist/`。

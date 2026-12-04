@@ -6,17 +6,19 @@
 | 路径 | 字节 |
 | --- | ---: |
 | `.gitignore` | 48 |
-| `README.md` | 4865 |
-| `TO_BGX.md` | 2884 |
-| `apps/server/src/games/yatzy/engine.test.ts` | 8241 |
-| `apps/server/src/games/yatzy/engine.ts` | 8011 |
+| `README.md` | 5433 |
+| `TO_BGX.md` | 3435 |
+| `apps/server/src/games/yatzy/engine.test.ts` | 8913 |
+| `apps/server/src/games/yatzy/engine.ts` | 8696 |
 | `apps/server/src/games/yatzy/index.ts` | 624 |
-| `apps/server/src/solo.test.ts` | 3656 |
-| `apps/web/scripts/e2e-yatzy.mjs` | 7412 |
-| `apps/web/src/games/yatzy/index.tsx` | 9769 |
-| `apps/web/src/games/yatzy/styles.css` | 6900 |
-| `docs/games/yatzy.md` | 4724 |
-| `packages/protocol/src/games/yatzy.ts` | 3333 |
+| `apps/server/src/solo.test.ts` | 4170 |
+| `apps/web/scripts/e2e-yatzy.mjs` | 8895 |
+| `apps/web/src/games/yatzy/index.tsx` | 10579 |
+| `apps/web/src/games/yatzy/labels.ts` | 638 |
+| `apps/web/src/games/yatzy/resultImage.ts` | 10303 |
+| `apps/web/src/games/yatzy/styles.css` | 7808 |
+| `docs/games/yatzy.md` | 7349 |
+| `packages/protocol/src/games/yatzy.ts` | 4102 |
 
 ## 说明
 
