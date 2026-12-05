@@ -2,12 +2,12 @@
 
 ## 这是什么
 
-`bgx_yatzy` 是 BGX 主仓里单人骰戏（Yatzy / 快艇骰子）的**只读镜像仓库**，同时作为 BGX 的 git submodule 挂在 `bgx_yatzy/`。它不是独立应用，不能单独构建。
+`bgx_yatzy` 是 BGX 主仓里 **骰戏（Yatzy / 快艇骰子，1–4 人）** 的**只读镜像仓库**，同时作为 BGX 的 git submodule 挂在 `bgx_yatzy/`。它不是独立应用，不能单独构建。
 
 - 主仓：`git@github.com:squidwantyou/boardgamex.git`
 - 镜像：`git@github.com:squidwantyou/bgx_yatzy.git`
 - 游戏 id：`yatzy`（显示名 `骰戏`；`name` 字段为「骰戏」）
-- 人数：`minPlayers=1, maxPlayers=1`（单人）
+- 人数：`minPlayers=1, maxPlayers=4`（1–4 人同时行动）
 - 可选 Joker：**不启用**
 
 ## 同步方向
@@ -38,7 +38,7 @@ docs/games/yatzy.md
 cd <bgx-checkout>
 pnpm build && pnpm test
 node apps/web/scripts/e2e-yatzy.mjs   # 需本地 server
-# 复制上面 9 个路径到 bgx_yatzy/ 对应位置
+# 复制上面 9 个源码路径到 bgx_yatzy/ 对应位置
 cd bgx_yatzy
 git add -A
 git commit -m "sync: yatzy from BGX <主仓 commit>"
@@ -50,31 +50,34 @@ git commit -m "chore: 前滚 bgx_yatzy 指针"
 
 ## 框架前提
 
-主仓必须已包含单人支持：
+主仓必须已包含 1–4 人同时行动 / 事件流支持：
 
-- `packages/protocol/src/index.ts`：`isSoloGame`、`MatchView.solo`、`MatchSummary.solo`、`ProfileResult 'solo'`、`ProfileMatch.solo`、`PlayerProfile.stats.solo`
-- `apps/server/src/matches.ts`：单人创建/重开不再强制 private；公开/私密由创建者选择，重开沿用原可见性；公开列表包含公开 solo
-- `apps/server/src/profiles.ts`：单人终局记 `solo`，不计胜负
-- 前端：`useLobby.selectedSolo`；`Preview` / `Lobby` 提供公开/私密两个入口；`MatchPage` 公开 solo 可旁观/聊天；`ProfilePage` 同时显示单人/私密标签
-- `apps/web/src/games/types.ts`：`GameUiMeta` 带 `minPlayers` / `maxPlayers`
+- `packages/protocol/src/games/yatzy.ts` 的 catalog 为 `minPlayers=1,maxPlayers=4`
+- `packages/protocol/src/index.ts`：`MatchView.solo`、`MatchSummary.solo`、`ProfileResult 'solo'`、`ProfileMatch.solo`、`PlayerProfile.stats.solo`
+- `apps/server/src/matches.ts`：1–4 人房；`rematch` 复制座位、沿用 `visibility`，发起重开者成为新房主
+- `apps/server/src/profiles.ts`：按实际入座人数判定单人；1 人记 `solo`，2–4 人记胜负平
+- `packages/game-kit/src/web.ts`：`GamePanelProps.events?: GameEvent[]`
+- `apps/web/src/pages/MatchPage.tsx`：把 update 事件传入 Panel，并按 `view.seq` 去重（React StrictMode socket 重挂载）
+- 前端：`useLobby.selectedSolo`；`Preview` / `Lobby` 公开/私密两个入口；`ProfilePage` 单人/私密标签
 
-如果这些不存在，先合并主仓的单人支持提交，再拷本仓库源码。
+如果这些不存在，先合并主仓对应提交，再拷本仓库源码。
 
 ## 验证清单
 
 - 大厅与游戏内显示名为「骰戏」，规则第一条说明它是世界流行的「快艇骰子」（Yatzy / Yahtzee）
 - 首页「选一桌」四个游戏在桌面一行显示，窄屏横向滚动
-- `pnpm --filter @bgx/server test`：Yatzy 14 项 + 单人框架 4 项（含 1 条重开回归）
-- `pnpm test`：全量 1508 项
-- `e2e-yatzy.mjs`：公开 solo 进大厅并可旁观、私密 solo 不进大厅、开始、3 次掷骰、填 15 格、终局、逐格原始骰面、主页 solo、多人游戏仍非 solo
-- 终局「保存战绩图」下载 1080×1350 PNG，每格画出填入时的五颗骰子
+- `pnpm --filter @bgx/server test`：Yatzy 18 项 + 1–4 人框架 5 项
+- `pnpm test`：全量 99 项
+- `e2e-yatzy.mjs`：1/2/4 人、公开旁观、私密不进大厅、同时行动、等待、下一轮重置、终局排名、逐格原始骰面、主页 solo/胜负平、reversi 兼容
+- 对局页玩家标签页可切换只读查看，实况每条事件只出现一次（StrictMode 不重复）
+- 终局「保存战绩图」下载 1080×1350 PNG，含当前玩家每格原始五颗骰子、名次/总人数
 - 既有 `e2e-plane-bomb.mjs` 通过，确认没有破坏多人游戏
-- 浏览器看等待页、对局页、终局页、`/p/:id`，桌面和移动各一次
+- 浏览器看等待页、对局页、终局页、`/p/:id`，桌面 1440 和移动 390 各一次
 
 ## 注意
 
-- 公开 solo 房必须允许旁观（只读 `view`），不要在前端把非座位用户挡掉；私密 solo 房不要出现在大厅。
-- 单人 `winner` 是 `null`，不是 0；主页用 `result: 'solo'` 区分，避免被算成胜/负/和。
-- `rematch` 沿用原房间的 `visibility`，不要重新强制 private；测试在 `apps/server/src/solo.test.ts`。
+- 公开房必须允许旁观（只读 `view`）；私密房不要出现在大厅。
+- 一人骰戏在主页仍是 `result: 'solo'`；2–4 人按唯一最高分记胜负，同分记平。`winner` 在单人/平局时是 `null`，不是 0。
+- `rematch` 沿用原房间的 `visibility`，不要重新强制 private；发起重开者是新房主。测试在 `apps/server/src/solo.test.ts`。
 - 旧对局没有 `diceByCategory` 时战绩图显示 `—`，不要假设字段一定存在。
 - 不要提交构建产物、`node_modules`、本地数据库或 `dist/`。
