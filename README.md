@@ -1,6 +1,6 @@
 # bgx_yatzy — 骰戏（Yatzy / 快艇骰子，1–4 人，BGX 版）
 
-BGX 平台上的 **1–4 人同时行动骰戏（Yatzy，快艇骰子）** 实现快照：**规则引擎 + 共享协议/Zod 校验 + React 标签页/实况/计分表 + 单测 + e2e + 文档**。
+BGX 平台上的 **1–4 人同时行动骰戏（Yatzy，快艇骰子）** 实现快照：**规则引擎 + 精确解算器 AI 对手 + 共享协议/Zod 校验 + React 标签页/实况/计分表 + 单测 + e2e + 文档**。
 
 骰戏就是世界流行的「快艇骰子」（Yatzy，北美常称 Yahtzee）：5 颗骰子、15 个格子。支持 1–4 人：一人也能开局；多人则同一轮各自掷骰、各自填一格，等所有人都填完才进入下一轮，最后比总分。
 
@@ -11,6 +11,14 @@ BGX 平台上的 **1–4 人同时行动骰戏（Yatzy，快艇骰子）** 实�
 - 终局按总分排名：唯一最高分获胜，同分并列；一人局在 BGX 玩家主页仍记「单人」，2–4 人记胜负平
 - 房间可选公开（大厅可进、可旁观、公开房可聊天）或私密（只凭邀请链接）；保留等待页，房主点「开始对局」后 `setup`
 - 对局页用玩家标签页切换计分表，右侧「实况」显示掷骰/保留/填分/每轮开始
+- 开局可加入 1–3 个 AI 对手：服务端用 [`precisit/yatzy-solver`](https://github.com/precisit/yatzy-solver)（MIT）的精确 f32 价值表选 keep/score，最优期望总分 248.4399894
+
+## AI 对手
+
+- 开局选项 `opponents` 取 `0`–`3`；`GameEngine.botCount` 按空位补 `AI 骰手 N` 座位，`botAction` 用精确价值表选择 keep/score。
+- 表：`apps/server/assets/yatzy-scandinavian.f32.yzt.gz`，gzip 后约 4.5 MB，原始 8,388,768 bytes，SHA-256 `91b0f362e2e7cd260f4b70a16cfbe6d67ee0ea66a71ee49d2cda5ab2d2323108`；MIT 许可证副本同目录。
+- 目标函数是最大化自己的期望总分，不是精确最大化本局胜率；多人终局略保守，但强度远高于启发式。AI 不读取对手骰子，表只留在服务端。
+- 需要宿主框架提供 `packages/game-kit/src/server.ts` 的可选 `botCount/botAction`，以及 `apps/server/src/matches.ts` 的补座/调度/重启恢复；见 `TO_BGX.md`。
 
 ## 说明：这是插件源码快照，不是独立应用
 
@@ -24,10 +32,12 @@ BGX 平台上的 **1–4 人同时行动骰戏（Yatzy，快艇骰子）** 实�
 
 ```
 packages/protocol/src/games/yatzy.ts    catalog、多玩家视图、动作、Zod schema、15 格常量
-apps/server/src/games/yatzy/            engine.ts + index.ts + engine.test.ts
+apps/server/src/games/yatzy/            engine.ts + ai.ts + index.ts + engine.test.ts + ai.test.ts
 apps/server/src/solo.test.ts            1–4 人接入框架回归测试（创建/开始/同时行动/主页/重开）
 apps/web/src/games/yatzy/               index.tsx + styles.css + labels.ts + resultImage.ts
+apps/server/assets/                     yatzy-scandinavian.f32.yzt.gz（AI 表）+ 来源/许可证说明
 apps/web/scripts/e2e-yatzy.mjs          端到端脚本（23 项）
+apps/web/scripts/e2e-yatzy-ai.mjs       AI 房端到端脚本（9 项）
 docs/games/yatzy.md                     规则、状态、动作、接入与验证
 ```
 
@@ -69,15 +79,20 @@ DB_PATH=/tmp/bgx-yatzy.db PORT=8790 HOST=127.0.0.1 node apps/server/dist/index.j
 # 端到端：公开房 → 两人同时行动 → 一轮结束 → 15 轮 → 主页
 BGX_ORIGIN=http://127.0.0.1:8790 BGX_BASE_PATH= BGX_SOCKET_PATH=/socket.io \
   node apps/web/scripts/e2e-yatzy.mjs
+
+# AI：建房补座 → 自动行动 → 15 轮终局
+BGX_ORIGIN=http://127.0.0.1:8790 BGX_BASE_PATH= BGX_SOCKET_PATH=/socket.io \
+  node apps/web/scripts/e2e-yatzy-ai.mjs
 ```
 
 最近一次验证（2026-12-05）：
 
 | 项目 | 结果 |
 |---|---|
-| 引擎单测 | 18 passed |
-| 1–4 人框架测试 | 5 passed（含非房主重开回归） |
-| 全量单测 | 13 files / 99 tests passed |
+| 引擎单测 | Yatzy 18 + AI 2 passed |
+| 1–4 人框架测试 | 6 passed（含 AI 补座/自动行动、非房主重开回归） |
+| 全量单测 | 14 files / 102 tests passed |
+| AI e2e | 9 checks passed（2 个 AI、自动 15 轮、主页记录） |
 | `e2e-yatzy.mjs` | 23 项全部 PASS（含 1/2/4 人、公开旁观 / 私密不进大厅 / 同时行动 / 逐格骰面） |
 | 既有炸飞机 e2e | 全部 PASS（多人兼容） |
 | 战绩图 | 1080×1350 PNG，当前玩家每格原始五颗骰子，纯前端下载 |
